@@ -1,0 +1,1 @@
+{"name": "Eventi qui vicino", "short_name": "Eventi qui", "start_url": "./", "display": "standalone", "background_color": "#ffcf1f", "theme_color": "#ffcf1f", "icons": [{"src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffcf1f">
+<title>Eventi qui</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icona.svg">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#ffcf1f;color:#1a1626;font:18px/1.45 system-ui,sans-serif;display:grid;place-content:center;padding:24px;text-align:center}h1{font-size:34px;line-height:1.1;margin:0 0 10px}p{margin:0 auto 20px;max-width:32ch}a,button{display:block;width:100%;min-height:52px;border:0;border-radius:26px;padding:13px 24px;font:700 17px system-ui,sans-serif;background:#1a1626;color:#fff;text-decoration:none;margin-top:10px;cursor:pointer}.alt{background:rgba(26,22,38,.12);color:#1a1626}[hidden]{display:none}</style></head><body>
+<main><h1 id="t">Eventi qui vicino</h1><p id="m" role="status">Cerco la tua posizione…</p><a id="ok" hidden>Apri gli eventi</a><button id="re" hidden>Riprova</button><a class="alt" href="https://claude.ai/artifact/FiBzS6ex2SfNCfJzYYW5jY">Scegli la città a mano</a></main>
+<script src="topojson-client.min.js"></script>
+<script>{
+const PAGINA='https://claude.ai/artifact/FiBzS6ex2SfNCfJzYYW5jY',$=i=>document.getElementById(i);
+const key=p=>(p.n+' '+p.p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const inRing=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const inside=(x,y,g)=>(g.type==='Polygon'?[g.coordinates]:g.coordinates).some(p=>inRing(x,y,p[0])&&!p.slice(1).some(h=>inRing(x,y,h)));
+const dati=fetch('comuni.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>topojson.feature(t,Object.values(t.objects)[0]).features.filter(f=>f.geometry));dati.catch(()=>{});
+const fail=t=>{$('m').textContent=t;$('re').hidden=false};
+function start(){$('re').hidden=true;$('m').textContent='Cerco la tua posizione…';if(!navigator.geolocation)return fail('Questo browser non offre la posizione.');
+ navigator.geolocation.getCurrentPosition(async p=>{try{const x=p.coords.longitude,y=p.coords.latitude,F=await dati,d=f=>((f.properties.x-x)*Math.cos(y*Math.PI/180))**2+(f.properties.y-y)**2;
+  const f=F.find(f=>inside(x,y,f.geometry))||F.reduce((a,b)=>d(b)<d(a)?b:a);if(d(f)>.25)return fail('Sembra che tu sia fuori dall\'Italia. Scegli la città a mano.');
+  $('t').textContent='Sei a '+f.properties.n;$('m').textContent='Apro gli eventi della zona.';$('ok').href=PAGINA+'#qui-'+key(f.properties);$('ok').hidden=false;location.href=$('ok').href}
+  catch{fail('Non riesco a caricare l\'elenco dei comuni. Controlla la connessione.')}},
+ e=>fail(e.code===1?'Manca il permesso per la posizione. Attivalo nelle impostazioni del sito e riprova.':'Posizione non trovata. Controlla che il GPS sia acceso e riprova.'),{enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+$('re').onclick=start;start();
+}</script></body></html>
